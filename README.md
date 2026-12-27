@@ -82,6 +82,32 @@ Edit your `package.json` to include the following, assuming you want to run it o
 
 However since this only happens when you install the packages, it's not recommended.
 
+## Programmatic API
+
+All four functions return a promise for the resulting UTF-8 text. The file
+helpers leave the source file unchanged.
+
+```ts
+import {
+  ErrorHandling,
+  clean,
+  cleanFile,
+  smudge,
+  smudgeFile,
+} from "@slidewave/gitignore-include";
+
+const template = await cleanFile(".gitignore");
+const expanded = await smudge(template, {
+  errorHandling: ErrorHandling.throwImmediate,
+});
+const stripped = await clean(expanded);
+const refreshed = await smudgeFile(".gitignore");
+```
+
+Like the CLI, both smudge functions resolve top-level file includes from the
+process working directory and embed include errors as comments by default.
+Only smudge trusted input because includes can load modules and remote content.
+
 ## Running manually
 
 To update/fix your local files you can run the smudging utility manually via
